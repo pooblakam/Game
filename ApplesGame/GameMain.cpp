@@ -36,9 +36,59 @@ int main()
 		while (window.pollEvent(event))
 		{
 			if (event.type == sf::Event::Closed)
+			{
 				window.close();
+			}
+		    
+			if (event.type == sf::Event::KeyPressed)
+			{
+
+		        if (event.key.code == sf::Keyboard::Num1)
+			    {
+				  game.numApples = 20;
+				  game.gameMode = Acceleration | LimitedApples;
+
+				  delete[] game.apples;
+				  game.apples = new Apple[game.numApples];
+
+				  RestartGame(game);
+				}
+			
+
+		        if (event.key.code == sf::Keyboard::Num2)
+		        {
+			      game.numApples = 20;
+			      game.gameMode = InfiniteApples;
+
+			      delete[] game.apples;
+			      game.apples = new Apple[game.numApples];
+
+			      RestartGame(game);
+		        }
+
+		        if (event.key.code == sf::Keyboard::Num3)
+		        {
+			      game.numApples = 50;
+			      game.gameMode = Acceleration | InfiniteApples;
+
+			      delete[] game.apples;
+			      game.apples = new Apple[game.numApples];
+
+			      RestartGame(game);
+		        }
+
+		        if (event.key.code == sf::Keyboard::Num4)
+		        {
+			      game.numApples = rand() % 50 + 10;
+			      game.gameMode = InfiniteApples;
+
+			      delete[] game.apples;
+			      game.apples = new Apple[game.numApples];
+
+			      RestartGame(game);
+		        }
+			}
 		}
-	
 
 	   UpdateGame(game, deltaTime);
 

@@ -5,7 +5,6 @@ namespace ApplesGame
 {
 	void RestartGame(Game& game)
 	{
-		game.gameMode = Acceleration | InfiniteApples;
 
 		InitPlayer(game.player, game);
 
@@ -40,9 +39,6 @@ namespace ApplesGame
 		assert(game.deathBuffer.loadFromFile(RESOURCES_PATH + "\\Death.wav"));
 		assert(game.font.loadFromFile(RESOURCES_PATH + "\\Roboto-Medium.ttf"));
 
-		
-		game.apples = new Apple[game.numApples];
-
 		game.scoreText.setFont(game.font);
 		game.scoreText.setCharacterSize(24);
 		game.scoreText.setFillColor(sf::Color::Green);
@@ -51,14 +47,14 @@ namespace ApplesGame
 		game.controlsText.setFont(game.font);
 		game.controlsText.setCharacterSize(18);
 		game.controlsText.setFillColor(sf::Color::Green);
-		game.controlsText.setString("Use arrows to move");
 		game.controlsText.setPosition(10.f, 40.f);
-
-		game.controlsText.setFont(game.font);
-		game.controlsText.setCharacterSize(18);
-		game.controlsText.setFillColor(sf::Color::Magenta);
-		game.controlsText.setString("Game Mode \npush \n1 - 20 apples + speed\n2 - 20 apples\n3 - 50 apples + speed");
-		game.controlsText.setPosition(10.f, 40.f);
+		game.controlsText.setString(
+			"Arrows - move\n"
+			"1 - 20 apples + speed\n"
+			"2 - 20 apples\n"
+			"3 - 50 apples + speed\n"
+			"4 - random apples"
+		);
 
 		game.appleEatSound.setBuffer(game.appleEatBuffer);
 		game.deathSound.setBuffer(game.deathBuffer);
@@ -81,41 +77,6 @@ namespace ApplesGame
 
 	void UpdateGame(Game& game, float deltaTime)
 	{
-		//game mode
-	
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num1))
-		{
-			game.numApples = 20;
-			game.gameMode = Acceleration | LimitedApples;
-
-			delete[] game.apples;
-			game.apples = new Apple[game.numApples];
-
-			RestartGame(game);
-		}
-
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num2))
-		{
-			game.numApples = 20;
-			game.gameMode = 0;
-
-			delete[] game.apples;
-			game.apples = new Apple[game.numApples];
-
-			RestartGame(game);
-		}
-
-		if (sf::Keyboard::isKeyPressed(sf::Keyboard::Num3))
-		{
-			game.numApples = 50;
-			game.gameMode = Acceleration;
-
-			delete[] game.apples;
-			game.apples = new Apple[game.numApples];
-
-			RestartGame(game);
-		}
-
 		// Update game state
 
 		if (game.isGameOver)
@@ -141,11 +102,6 @@ namespace ApplesGame
 			game.player.direction = PlayerDirection::Down;
 		}
 
-		if (game.gameMode & Acceleration)
-		{
-			game.player.speed += ACCELERATION * deltaTime;
-		}
-		
 
 		// Update player state
 		switch (game.player.direction)
@@ -203,21 +159,6 @@ namespace ApplesGame
 			game.isGameOver = true;
 			return;
 
-			// player reset
-			game.player.position.x = SCREEN_WIDTH / 2.f;
-			game.player.position.y = SCREEN_HEIGHT / 2.f;
-			game.player.speed = INITIAL_SPEED;
-			game.player.direction = PlayerDirection::Right;
-
-			// apples reset
-			for (int i = 0; i < NUM_APPLES; ++i)
-			{
-				game.apples[i].position = GetRandomPositionInScreen(SCREEN_WIDTH, SCREEN_HEIGHT);
-				game.apples[i].sprite.setPosition(game.apples[i].position.x, game.apples[i].position.y);
-			}
-
-			game.numEatenApples = 0;
-
 		}
 
 		// Find player collision with apples
@@ -227,15 +168,29 @@ namespace ApplesGame
 			if (IsCirclesCollide(game.player.position, PLAYER_SIZE / 2.f, game.apples[i].position, APPLE_SIZE / 2.f))
 			{
 
-
-				game.apples[i].position = GetRandomPositionInScreen(SCREEN_WIDTH, SCREEN_HEIGHT);
 				++game.numEatenApples;
+				game.appleEatSound.play();
+
+				if (game.gameMode & Acceleration)
+				{
+					game.player.speed += ACCELERATION;
+				}
+
+				if (game.gameMode & InfiniteApples)
+				{
+					game.apples[i].position = GetRandomPositionInScreen(SCREEN_WIDTH, SCREEN_HEIGHT);
+					game.apples[i].sprite.setPosition(game.apples[i].position.x, game.apples[i].position.y);
+				}
+				else 
+				{
+					game.apples[i].position = { -100.f, -100.f };
+					game.apples[i].sprite.setPosition(-100.f, -100.f); // delete apple from scene
+				}
+
 				if ((game.gameMode & LimitedApples) && game.numEatenApples >= game.numApples)
 				{
 					game.isGameOver = true;
 				}
-				game.apples[i].sprite.setPosition(game.apples[i].position.x, game.apples[i].position.y);
-				game.appleEatSound.play();
 
 			}
 
