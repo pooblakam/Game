@@ -3,8 +3,42 @@
 
 namespace ApplesGame
 {
+
+	void SortLeaderboard(std::vector<Record>& leaderboard)
+	{
+		for (int i=0; i < leaderboard.size() - 1; i++)
+		{
+			for (int j = 0; j < leaderboard.size() - i - 1; j++)
+			{
+				if (leaderboard[j].score < leaderboard[j + 1].score)
+				{
+					std::swap(leaderboard[j], leaderboard[j + 1]);
+				}
+			}
+		}
+	}
+
+	std::string BuildLeaderboardText(const std::vector<Record>& leaderboard)
+	{
+		std::string text = "===== LEADERBOARD =====\n";
+
+		for (int i = 0; i < leaderboard.size(); i++)
+		{
+			text += std::to_string(i + 1) + ". ";
+			text += leaderboard[i].name;
+			text += " ..... ";
+			text += std::to_string(leaderboard[i].score);
+			text += "\n";
+		}
+		text += "=======================\n";
+
+		return text;
+	}
+
 	void RestartGame(Game& game)
 	{
+
+		game.leaderboardAdded = false;
 
 		InitPlayer(game.player, game);
 
@@ -59,17 +93,37 @@ namespace ApplesGame
 		game.appleEatSound.setBuffer(game.appleEatBuffer);
 		game.deathSound.setBuffer(game.deathBuffer);
 
+
+		game.leaderboardText.setFont(game.font);
+		game.leaderboardText.setCharacterSize(24);
+		game.leaderboardText.setFillColor(sf::Color::White);
+		game.leaderboardText.setPosition(100.f, 250.f);
+		game.leaderboard =
+		{
+		   {"Alice", 100},
+		   { "Bob", 85 },
+		   { "Carol", 60 },
+		   { "Dave", 40 },
+		};
+
+
 		game.gameOverText.setFont(game.font);
 		game.gameOverText.setCharacterSize(48);
 		game.gameOverText.setFillColor(sf::Color::Red);
 		game.gameOverText.setString("GAME OVER");
 
+		game.restartText.setFont(game.font);
+		game.restartText.setCharacterSize(24);
+		game.restartText.setFillColor(sf::Color::Yellow);
+		game.restartText.setString("Press R to Restart");
+		game.restartText.setPosition(300.f, 500.f);
+
 
 
 		// screen center
-		game.gameOverText.setPosition(SCREEN_WIDTH / 2.f - 150.f, SCREEN_HEIGHT / 2.f - 50.f);
+		game.gameOverText.setPosition(SCREEN_WIDTH / 2.f - 150.f, SCREEN_HEIGHT / 2.f - 100.f);
 
-
+		game.leaderboardText.setPosition(SCREEN_WIDTH / 2.f - 150.f, SCREEN_HEIGHT / 2.f - 5.f);
 
 		RestartGame(game);
 
@@ -81,7 +135,33 @@ namespace ApplesGame
 
 		if (game.isGameOver)
 		{
-			return; // don't update
+			if (game.leaderboardAdded == false)
+			{
+
+			  Record playerRecord;
+			  playerRecord.name = "Player";
+			  playerRecord.score = game.numEatenApples;
+
+			  game.leaderboard.push_back(playerRecord);
+
+			  SortLeaderboard(game.leaderboard);
+
+			  if (game.leaderboard.size() > 5)
+			  {
+				game.leaderboard.pop_back();
+			  }
+
+			  game.leaderboardText.setString(BuildLeaderboardText(game.leaderboard));
+			  game.leaderboardAdded = true;
+			}
+
+			if (sf::Keyboard::isKeyPressed(sf::Keyboard::R))
+			{
+				RestartGame(game);
+			}
+
+
+			  return; // don't update
 		}
 
 		// Handle input
@@ -254,6 +334,8 @@ namespace ApplesGame
 		if (game.isGameOver)
 		{
 			window.draw(game.gameOverText);
+			window.draw(game.leaderboardText);
+			window.draw(game.restartText);
 		}
 		
 	}

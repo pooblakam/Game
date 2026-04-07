@@ -6,6 +6,8 @@
 #include "Apple.h"
 #include "Rock.h"
 #include <SFML/Audio.hpp>
+#include <vector>
+#include <string>
 
 namespace ApplesGame
 {
@@ -16,6 +18,13 @@ namespace ApplesGame
 		InfiniteApples = 1 << 1,
 		LimitedApples = 1 << 2
 	};
+
+	struct Record
+	{
+		std::string name;
+		int score = 0;
+	};
+
 	struct Game
 	{
 		Player player;
@@ -24,7 +33,11 @@ namespace ApplesGame
 		int gameMode = 0;
 		Rock rocks[NUM_ROCKS];
 
+		std::vector<Record> leaderboard;
+		bool leaderboardAdded = false;
+		sf::Text leaderboardText;
 
+		sf::Text restartText;
 
 		// Global game data
 		int numEatenApples = 0;
