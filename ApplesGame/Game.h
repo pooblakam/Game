@@ -8,6 +8,7 @@
 #include <SFML/Audio.hpp>
 #include <vector>
 #include <string>
+#include <unordered_map>
 
 namespace ApplesGame
 {
@@ -33,7 +34,7 @@ namespace ApplesGame
 		int gameMode = 0;
 		Rock rocks[NUM_ROCKS];
 
-		std::vector<Record> leaderboard;
+		std::unordered_map<std::string, int> leaderboard;
 		bool leaderboardAdded = false;
 		sf::Text leaderboardText;
 

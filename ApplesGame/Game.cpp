@@ -98,13 +98,10 @@ namespace ApplesGame
 		game.leaderboardText.setCharacterSize(24);
 		game.leaderboardText.setFillColor(sf::Color::White);
 		game.leaderboardText.setPosition(100.f, 250.f);
-		game.leaderboard =
-		{
-		   {"Alice", 100},
-		   { "Bob", 85 },
-		   { "Carol", 60 },
-		   { "Dave", 40 },
-		};
+		game.leaderboard["Alice"] = 100;
+		game.leaderboard["Bob"] = 85;
+		game.leaderboard["Carol"] = 60;
+		game.leaderboard["Dave"] = 40;
 
 
 		game.gameOverText.setFont(game.font);
@@ -137,22 +134,8 @@ namespace ApplesGame
 		{
 			if (game.leaderboardAdded == false)
 			{
-
-			  Record playerRecord;
-			  playerRecord.name = "Player";
-			  playerRecord.score = game.numEatenApples;
-
-			  game.leaderboard.push_back(playerRecord);
-
-			  SortLeaderboard(game.leaderboard);
-
-			  if (game.leaderboard.size() > 5)
-			  {
-				game.leaderboard.pop_back();
-			  }
-
-			  game.leaderboardText.setString(BuildLeaderboardText(game.leaderboard));
-			  game.leaderboardAdded = true;
+				game.leaderboard["Player"] = game.numEatenApples;
+				game.leaderboardAdded = true;
 			}
 
 			if (sf::Keyboard::isKeyPressed(sf::Keyboard::R))
@@ -333,6 +316,26 @@ namespace ApplesGame
 
 		if (game.isGameOver)
 		{
+			std::vector<Record> records;
+
+			for (auto& pair : game.leaderboard)
+			{
+				Record r;
+				r.name = pair.first;
+				r.score = pair.second;
+
+				records.push_back(r);
+			}
+
+			SortLeaderboard(records);
+
+			if (records.size() > 5)
+			{
+				records.resize(5);
+
+			}
+			game.leaderboardText.setString(BuildLeaderboardText(records));
+
 			window.draw(game.gameOverText);
 			window.draw(game.leaderboardText);
 			window.draw(game.restartText);
